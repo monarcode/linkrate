@@ -35,6 +35,9 @@ sdk=$(xcrun --sdk macosx --show-sdk-version)
 xcrun vtool -set-build-version macos "$minimum" "$sdk" -replace \
 	-output "$app/Contents/MacOS/Linkrate" "$bin/Linkrate"
 cp Support/Info.plist "$app/Contents/Info.plist"
+# Geist and Geist Mono, with their licence (SIL Open Font License 1.1).
+cp Support/Fonts/Geist.ttf Support/Fonts/GeistMono.ttf \
+	Support/Fonts/Geist-OFL.txt "$app/Contents/Resources/"
 plutil -lint "$app/Contents/Info.plist" >/dev/null
 codesign --force --sign - --options runtime "$app"
 
