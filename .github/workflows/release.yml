@@ -1,0 +1,102 @@
+name: Release
+
+on:
+   workflow_dispatch:
+      inputs:
+         version:
+            description: Version already committed in Support/Info.plist, without v (0.1.0, 0.2.0-rc.0, 0.2.0-alpha.3)
+            required: true
+            type: string
+
+permissions:
+   contents: read
+
+concurrency:
+   group: linkrate-release
+   cancel-in-progress: false
+
+jobs:
+   build:
+      runs-on: macos-latest
+      timeout-minutes: 20
+      steps:
+         - name: Require main
+           env:
+              RELEASE_REF: ${{ github.ref }}
+           run: test "$RELEASE_REF" = refs/heads/main
+
+         - name: Check out release commit
+           uses: actions/checkout@v7
+           with:
+              fetch-depth: 0
+
+         - name: Validate version and release notes
+           env:
+              RELEASE_VERSION: ${{ inputs.version }}
+           run: |
+              scripts/prepare-release.sh "$RELEASE_VERSION" "$RUNNER_TEMP/release"
+              if git show-ref --verify --quiet "refs/tags/v$RELEASE_VERSION"; then
+                echo "The release tag already exists."
+                exit 1
+              fi
+
+         - name: Lint, build, test and bundle
+           run: make check
+
+         # Signed ad hoc for now: there's no Developer ID yet, so the app
+         # isn't notarized, and the README says how to open it the first
+         # time. With a Developer ID, sign with it here and notarize.
+         - name: Package the app
+           env:
+              RELEASE_VERSION: ${{ inputs.version }}
+           run: |
+              lipo build/Linkrate.app/Contents/MacOS/Linkrate -verify_arch arm64
+              lipo build/Linkrate.app/Contents/MacOS/Linkrate -verify_arch x86_64
+              codesign --verify --strict build/Linkrate.app
+              ZIP="Linkrate-$RELEASE_VERSION.zip"
+              ditto -c -k --sequesterRsrc --keepParent build/Linkrate.app "$RUNNER_TEMP/release/$ZIP"
+              cd "$RUNNER_TEMP/release"
+              shasum -a 256 "$ZIP" > "$ZIP.sha256"
+
+         - name: Save release artifact
+           uses: actions/upload-artifact@v7
+           with:
+              name: linkrate-release
+              path: ${{ runner.temp }}/release/
+              if-no-files-found: error
+              retention-days: 14
+
+   # A job of its own, so a failure can be rerun without building again.
+   github-release:
+      needs: build
+      runs-on: ubuntu-latest
+      timeout-minutes: 5
+      permissions:
+         contents: write
+      steps:
+         - name: Download verified release artifact
+           uses: actions/download-artifact@v8
+           with:
+              name: linkrate-release
+              path: ${{ runner.temp }}/release
+
+         - name: Create GitHub release and tag
+           env:
+              GH_TOKEN: ${{ github.token }}
+              GH_REPO: ${{ github.repository }}
+              RELEASE_VERSION: ${{ inputs.version }}
+              RELEASE_COMMIT: ${{ github.sha }}
+           run: |
+              PRERELEASE=$(jq -r '.prerelease | if type == "boolean" then tostring else error("release.json has no prerelease flag") end' "$RUNNER_TEMP/release/release.json")
+              if [ "$PRERELEASE" = true ]; then
+                KIND=(--prerelease --latest=false)
+              else
+                KIND=(--latest)
+              fi
+              ZIP="$RUNNER_TEMP/release/Linkrate-$RELEASE_VERSION.zip"
+              gh release create "v$RELEASE_VERSION" \
+                --target "$RELEASE_COMMIT" \
+                --title "v$RELEASE_VERSION" \
+                "${KIND[@]}" \
+                --notes-file "$RUNNER_TEMP/release/release-notes.md" \
+                "$ZIP" "$ZIP.sha256"
