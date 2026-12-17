@@ -43,11 +43,14 @@ and drag Linkrate onto the Applications folder beside it. A
 `Linkrate.app` yourself.
 
 Linkrate isn't notarized by Apple yet, so macOS blocks it the first time
-and says it can't check it for malware. To open it anyway:
+and says it can't check it for malware. Until you allow it, Linkrate quits
+the moment it opens, with no message after the first, so it can look as if
+it crashed. To open it anyway:
 
 1. Open Linkrate, and choose **Done** when macOS blocks it.
-2. Open **System Settings → Privacy & Security**, scroll down to the
-   message about Linkrate, and choose **Open Anyway**.
+2. Within the hour, open **System Settings → Privacy & Security**, scroll
+   down to the message about Linkrate, and choose **Open Anyway**. If the
+   message is gone, open Linkrate again to bring it back.
 3. Confirm with your password or Touch ID.
 
 You only do this once. On macOS 14 you can instead Control-click
