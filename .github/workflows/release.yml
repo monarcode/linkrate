@@ -49,14 +49,7 @@ jobs:
          - name: Package the app
            env:
               RELEASE_VERSION: ${{ inputs.version }}
-           run: |
-              lipo build/Linkrate.app/Contents/MacOS/Linkrate -verify_arch arm64
-              lipo build/Linkrate.app/Contents/MacOS/Linkrate -verify_arch x86_64
-              codesign --verify --strict build/Linkrate.app
-              ZIP="Linkrate-$RELEASE_VERSION.zip"
-              ditto -c -k --sequesterRsrc --keepParent build/Linkrate.app "$RUNNER_TEMP/release/$ZIP"
-              cd "$RUNNER_TEMP/release"
-              shasum -a 256 "$ZIP" > "$ZIP.sha256"
+           run: scripts/package.sh "$RELEASE_VERSION" "$RUNNER_TEMP/release"
 
          - name: Save release artifact
            uses: actions/upload-artifact@v7
@@ -94,9 +87,10 @@ jobs:
                 KIND=(--latest)
               fi
               ZIP="$RUNNER_TEMP/release/Linkrate-$RELEASE_VERSION.zip"
+              DMG="$RUNNER_TEMP/release/Linkrate-$RELEASE_VERSION.dmg"
               gh release create "v$RELEASE_VERSION" \
                 --target "$RELEASE_COMMIT" \
                 --title "v$RELEASE_VERSION" \
                 "${KIND[@]}" \
                 --notes-file "$RUNNER_TEMP/release/release-notes.md" \
-                "$ZIP" "$ZIP.sha256"
+                "$DMG" "$DMG.sha256" "$ZIP" "$ZIP.sha256"

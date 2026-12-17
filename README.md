@@ -36,9 +36,11 @@ macOS 14 Sonoma or later, on Apple silicon or Intel.
 
 ## Install
 
-Download `Linkrate-<version>.zip` from the
-[releases page](https://github.com/monarcode/linkrate/releases), unzip it,
-and move `Linkrate.app` to your Applications folder.
+Download `Linkrate-<version>.dmg` from the
+[releases page](https://github.com/monarcode/linkrate/releases), open it,
+and drag Linkrate onto the Applications folder beside it. A
+`Linkrate-<version>.zip` is there too, if you'd rather unzip it and move
+`Linkrate.app` yourself.
 
 Linkrate isn't notarized by Apple yet, so macOS blocks it the first time
 and says it can't check it for malware. To open it anyway:
@@ -49,8 +51,8 @@ and says it can't check it for malware. To open it anyway:
 3. Confirm with your password or Touch ID.
 
 You only do this once. On macOS 14 you can instead Control-click
-`Linkrate.app` and choose **Open**. Each release's `.sha256` file holds the
-zip's checksum, to check it with `shasum -a 256 -c`.
+`Linkrate.app` and choose **Open**. Each download has a `.sha256` file beside
+it, to check it with `shasum -a 256 -c`.
 
 ### Build from source
 

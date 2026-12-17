@@ -34,3 +34,8 @@ jobs:
               codesign --verify --strict --verbose=2 build/Linkrate.app
               lipo build/Linkrate.app/Contents/MacOS/Linkrate -verify_arch arm64
               lipo build/Linkrate.app/Contents/MacOS/Linkrate -verify_arch x86_64
+
+         - name: Pack the zip and disk image, as a release would
+           run: |
+              VERSION=$(plutil -extract CFBundleShortVersionString raw Support/Info.plist)
+              scripts/package.sh "$VERSION" "$RUNNER_TEMP/package"

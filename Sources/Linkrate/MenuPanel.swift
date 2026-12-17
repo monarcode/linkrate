@@ -262,10 +262,6 @@ private struct ConnectionRows: View {
 
 	var body: some View {
 		VStack(spacing: 0) {
-			row("interface", symbol: interfaceSymbol) {
-				Text(interfaceName)
-			}
-			Hairline().padding(.leading, 38)
 			row("local ip", symbol: "network") {
 				Text(interface?.localAddress ?? "—")
 					.textSelection(.enabled)
@@ -280,19 +276,6 @@ private struct ConnectionRows: View {
 		}
 		.padding(.horizontal, 12)
 		.surface()
-	}
-
-	private var interfaceSymbol: String {
-		guard let interface else { return "wifi.slash" }
-		return interface.displayName == "Wi-Fi" ? "wifi" : "cable.connector"
-	}
-
-	private var interfaceName: String {
-		guard let interface else { return "none" }
-		guard let displayName = interface.displayName else {
-			return interface.name
-		}
-		return "\(displayName) (\(interface.name))"
 	}
 
 	private func row(

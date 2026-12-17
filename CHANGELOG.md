@@ -29,6 +29,9 @@ The first version: live download and upload speeds in the menu bar.
   covers part of the menu bar item, the panel says so and how to move it.
 - **Settings.** Units, label style, the icon, how often speeds update
   (every 1, 2 or 5 seconds), and opening at login.
+- **A disk image to install from.** Each release has
+  `Linkrate-<version>.dmg`: open it and drag Linkrate to Applications. A
+  zip is there too.
 - Speeds count Wi-Fi, Ethernet and tethering, and leave out VPN tunnels,
   whose traffic would otherwise count twice. They read the 64-bit counters
   `netstat -ib` reads, so they stay right past 4 GB, and they start afresh
