@@ -123,9 +123,7 @@ private struct PanelHeader: View {
 
 	var body: some View {
 		HStack(spacing: 10) {
-			Image(systemName: "arrow.up.arrow.down")
-				.font(.system(size: 14, weight: .bold))
-				.foregroundStyle(Palette.lime)
+			LanesMark()
 				.frame(width: 32, height: 32)
 				.surface(cornerRadius: 9)
 				.accessibilityHidden(true)
@@ -150,6 +148,20 @@ private struct PanelHeader: View {
 			return interface.name
 		}
 		return "\(displayName) · \(interface.name)"
+	}
+}
+
+/// Linkrate's mark, as on its app icon: download and upload as two lanes
+/// passing each other.
+private struct LanesMark: View {
+	var body: some View {
+		HStack(alignment: .top, spacing: 2) {
+			Capsule().fill(Palette.lime)
+				.frame(width: 6, height: 15)
+			Capsule().fill(Palette.paper)
+				.frame(width: 6, height: 15)
+				.padding(.top, 4)
+		}
 	}
 }
 

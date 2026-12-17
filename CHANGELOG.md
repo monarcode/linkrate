@@ -20,9 +20,10 @@ The first version: live download and upload speeds in the menu bar.
   Motion on, the dot holds still and figures change without rolling.
   The panel and Settings are set in Geist and Geist Mono, which ship
   inside the app.
-- **Liquid Glass on macOS 26 and later.** The panel, its speed cards and
-  buttons, and the Settings window are glass; earlier macOS versions keep
-  their own look.
+- **Liquid Glass on macOS 26 and later.** The panel, its buttons and the
+  Settings window are glass; earlier macOS versions keep their own look.
+- **An app icon.** Two lanes passing each other, lime for download and
+  paper for upload, with Liquid Glass on macOS 26 and later.
 - **Notch-aware.** On a MacBook with a notch, when the camera housing
   covers part of the menu bar item, the panel says so and how to move it.
 - **Settings.** Units, label style, the icon, how often speeds update
