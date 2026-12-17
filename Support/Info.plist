@@ -8,6 +8,10 @@
 	<string>Linkrate</string>
 	<key>CFBundleExecutable</key>
 	<string>Linkrate</string>
+	<key>CFBundleIconFile</key>
+	<string>Linkrate</string>
+	<key>CFBundleIconName</key>
+	<string>Linkrate</string>
 	<key>CFBundleIdentifier</key>
 	<string>dev.monarcode.linkrate</string>
 	<key>CFBundleInfoDictionaryVersion</key>

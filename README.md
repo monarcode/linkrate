@@ -72,3 +72,7 @@ checks a change has to pass.
 ## License
 
 [MIT](./LICENSE)
+
+Linkrate ships the [Geist](https://github.com/vercel/geist-font) and
+Geist Mono typefaces, under the
+[SIL Open Font License 1.1](./Support/Fonts/Geist-OFL.txt).

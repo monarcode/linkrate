@@ -1,0 +1,18 @@
+{
+  "fill" : {
+    "solid" : "srgb:0.08627,0.09020,0.11373,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        { "image-name" : "upload.svg", "name" : "upload" },
+        { "image-name" : "download.svg", "name" : "download" }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : true, "value" : 0.25 }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : [ "macOS" ]
+  }
+}

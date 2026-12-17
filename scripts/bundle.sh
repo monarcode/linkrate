@@ -35,6 +35,35 @@ sdk=$(xcrun --sdk macosx --show-sdk-version)
 xcrun vtool -set-build-version macos "$minimum" "$sdk" -replace \
 	-output "$app/Contents/MacOS/Linkrate" "$bin/Linkrate"
 cp Support/Info.plist "$app/Contents/Info.plist"
+# The app icon, from Icon Composer's document. actool writes Assets.car,
+# which macOS 26 draws with Liquid Glass, and Linkrate.icns, a flat render
+# for earlier versions. Compiling a .icon needs Xcode 26 or later.
+# Without a partial Info.plist to write, actool compiles nothing and still
+# succeeds, so give it one, and check for the result. Its paths are
+# absolute because actool resolves relative ones against the folder of an
+# earlier run, not this one.
+partial=$(mktemp -d)
+if ! output=$(
+	xcrun actool "$PWD/Support/Linkrate.icon" \
+		--compile "$PWD/$app/Contents/Resources" \
+		--platform macosx --minimum-deployment-target "$minimum" \
+		--app-icon Linkrate --standalone-icon-behavior all \
+		--output-partial-info-plist "$partial/icon.plist" \
+		--output-format human-readable-text
+); then
+	echo "$output" >&2
+	exit 1
+fi
+rm -r "$partial"
+for icon in Assets.car Linkrate.icns; do
+	if [ ! -f "$app/Contents/Resources/$icon" ]; then
+		echo "error: actool didn't write $icon" >&2
+		exit 1
+	fi
+done
+# Geist and Geist Mono, with their licence (SIL Open Font License 1.1).
+cp Support/Fonts/Geist.ttf Support/Fonts/GeistMono.ttf \
+	Support/Fonts/Geist-OFL.txt "$app/Contents/Resources/"
 plutil -lint "$app/Contents/Info.plist" >/dev/null
 codesign --force --sign - --options runtime "$app"
 

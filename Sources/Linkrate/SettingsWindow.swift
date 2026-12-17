@@ -36,6 +36,7 @@ final class SettingsWindowController {
 		)
 		window.title = "Linkrate Settings"
 		window.isReleasedWhenClosed = false
+		window.appearance = NSAppearance(named: .darkAqua)
 		if #available(macOS 26, *) {
 			// Glass behind the whole window, as the panel has. The window is
 			// clear so the glass, not the window's own fill, shows through.
@@ -97,6 +98,9 @@ private struct SettingsView: View {
 		.formStyle(.grouped)
 		// Let the window's glass show between the sections.
 		.scrollContentBackground(.hidden)
+		// A switch that's on is lime, as on the sites.
+		.tint(Palette.lime)
+		.font(.geist(size: 13))
 		.frame(width: 420)
 		.fixedSize()
 	}

@@ -1,2 +1,3 @@
 Tests/** linguist-detectable=false
 scripts/** linguist-detectable=false
+*.ttf binary

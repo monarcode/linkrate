@@ -32,6 +32,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 		super.init()
 
 		popover.behavior = .transient
+		// Dark always, like the effetch family's sites (see `Palette`).
+		popover.appearance = NSAppearance(named: .darkAqua)
 		popover.delegate = self
 		let panel = NSHostingController(
 			rootView: MenuPanel(
