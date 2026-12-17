@@ -16,7 +16,6 @@ enum StatusLabelRenderer {
 		var showsIcon: Bool
 	}
 
-	private static let iconName = "arrow.up.arrow.down.circle"
 	private static let iconGap: CGFloat = 4
 	/// The widest a number gets.
 	///
@@ -25,15 +24,7 @@ enum StatusLabelRenderer {
 	private static let widestValue = "88.8"
 
 	static func image(for content: Content, height: CGFloat) -> NSImage {
-		let icon =
-			content.showsIcon || content.style == .iconOnly
-			? NSImage(
-				systemSymbolName: iconName,
-				accessibilityDescription: nil
-			)?.withSymbolConfiguration(
-				.init(pointSize: 14, weight: .regular)
-			)
-			: nil
+		let showsIcon = content.showsIcon || content.style == .iconOnly
 
 		let lines: [Line]
 		let font: NSFont
@@ -62,18 +53,17 @@ enum StatusLabelRenderer {
 			units: QuantityFormatter.rateSymbols(for: content.unit)
 		)
 		let textWidth = lines.map { columns.width(of: $0) }.max() ?? 0
-		let iconWidth = icon?.size.width ?? 0
-		let gap = icon != nil && textWidth > 0 ? iconGap : 0
+		let iconWidth = showsIcon ? Lanes.size.width : 0
+		let gap = showsIcon && textWidth > 0 ? iconGap : 0
 		let size = NSSize(
 			width: ceil(iconWidth + gap + textWidth),
 			height: height
 		)
 
 		return drawImage(size: size) {
-			if let icon {
-				let y = (height - icon.size.height) / 2
-				icon.draw(
-					in: NSRect(origin: NSPoint(x: 0, y: y), size: icon.size)
+			if showsIcon {
+				Lanes.draw(
+					at: NSPoint(x: 0, y: (height - Lanes.size.height) / 2)
 				)
 			}
 			let lineHeight = ceil(font.ascender - font.descender)
@@ -120,6 +110,43 @@ enum StatusLabelRenderer {
 		NSGraphicsContext.restoreGraphicsState()
 		image.addRepresentation(bitmap)
 		return image
+	}
+
+	/// Linkrate's mark, as on the app icon: download and upload as two lanes
+	/// passing each other.
+	///
+	/// Drawn rather than taken from an SF Symbol so the menu bar matches the
+	/// icon. The sizes are halves of a point, so on a Retina screen every
+	/// edge falls on a pixel.
+	private enum Lanes {
+		static let laneWidth: CGFloat = 4.5
+		static let laneHeight: CGFloat = 12
+		static let gap: CGFloat = 1.5
+		/// How much lower the upload lane sits.
+		static let drop: CGFloat = 3
+		static let size = NSSize(
+			width: laneWidth * 2 + gap, height: laneHeight + drop
+		)
+
+		static func draw(at origin: NSPoint) {
+			NSColor.black.setFill()
+			let radius = laneWidth / 2
+			// The download lane, on the left, sits higher. Drawing is flipped
+			// from the panel: y grows upward here.
+			let download = NSRect(
+				x: origin.x, y: origin.y + drop,
+				width: laneWidth, height: laneHeight
+			)
+			let upload = NSRect(
+				x: origin.x + laneWidth + gap, y: origin.y,
+				width: laneWidth, height: laneHeight
+			)
+			for lane in [download, upload] {
+				NSBezierPath(
+					roundedRect: lane, xRadius: radius, yRadius: radius
+				).fill()
+			}
+		}
 	}
 
 	private struct Cell {
