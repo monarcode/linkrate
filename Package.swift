@@ -16,7 +16,10 @@ let package = Package(
 		),
 		.testTarget(
 			name: "LinkrateCoreTests",
-			dependencies: ["LinkrateCore"]
+			dependencies: ["LinkrateCore"],
+			// Saved output of real networkQuality runs, so the speed test is
+			// tested without spending data.
+			resources: [.copy("Fixtures")]
 		),
 	]
 )

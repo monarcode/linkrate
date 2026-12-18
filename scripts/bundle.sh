@@ -61,9 +61,8 @@ for icon in Assets.car Linkrate.icns; do
 		exit 1
 	fi
 done
-# Geist and Geist Mono, with their licence (SIL Open Font License 1.1).
-cp Support/Fonts/Geist.ttf Support/Fonts/GeistMono.ttf \
-	Support/Fonts/Geist-OFL.txt "$app/Contents/Resources/"
+# The licence of the Hugeicons outlines the app draws (MIT).
+cp Support/Hugeicons-LICENSE.txt "$app/Contents/Resources/"
 plutil -lint "$app/Contents/Info.plist" >/dev/null
 codesign --force --sign - --options runtime "$app"
 

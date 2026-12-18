@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 // Liquid Glass is macOS 26 and later. On macOS 14 and 15 these fall back to
@@ -28,4 +29,33 @@ private struct PanelButtonStyle: ViewModifier {
 			content.buttonStyle(.bordered)
 		}
 	}
+}
+
+/// A dark window for one of Linkrate's views, sized to fit it, with glass
+/// behind it on macOS 26 and later, as the panel has.
+@MainActor
+func makePanelWindow(title: String, content: NSView) -> NSWindow {
+	let window = NSWindow(
+		contentRect: NSRect(origin: .zero, size: content.fittingSize),
+		styleMask: [.titled, .closable, .fullSizeContentView],
+		backing: .buffered,
+		defer: false
+	)
+	window.title = title
+	window.isReleasedWhenClosed = false
+	window.appearance = NSAppearance(named: .darkAqua)
+	if #available(macOS 26, *) {
+		// The window is clear so the glass, not the window's own fill,
+		// shows through.
+		let glass = NSGlassEffectView()
+		glass.contentView = content
+		window.contentView = glass
+		window.isOpaque = false
+		window.backgroundColor = .clear
+		window.titlebarAppearsTransparent = true
+	} else {
+		window.contentView = content
+	}
+	window.center()
+	return window
 }

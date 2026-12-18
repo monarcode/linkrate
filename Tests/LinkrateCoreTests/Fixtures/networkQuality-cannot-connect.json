@@ -1,0 +1,9 @@
+{
+ "cli_options": [
+  "-c",
+  "-C"
+ ],
+ "draft_version": 8,
+ "error_code": -1004,
+ "error_domain": "NSURLErrorDomain"
+}

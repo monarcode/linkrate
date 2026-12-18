@@ -14,6 +14,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 	private let monitor: TrafficMonitor
 	private let preferences: Preferences
 	private let placement = StatusItemPlacement()
+	private let visibility = PanelVisibility()
 	/// The last value given to `placement`, read here rather than from it so
 	/// that redrawing doesn't observe the value it sets.
 	private var hiddenByNotch = false
@@ -25,7 +26,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 	init(
 		monitor: TrafficMonitor,
 		preferences: Preferences,
-		openSettings: @escaping @MainActor () -> Void
+		openSettings: @escaping @MainActor () -> Void,
+		openSpeedTest: @escaping @MainActor () -> Void
 	) {
 		self.monitor = monitor
 		self.preferences = preferences
@@ -40,9 +42,14 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 				monitor: monitor,
 				preferences: preferences,
 				placement: placement,
+				visibility: visibility,
 				openSettings: { [popover] in
 					popover.performClose(nil)
 					openSettings()
+				},
+				openSpeedTest: { [popover] in
+					popover.performClose(nil)
+					openSpeedTest()
 				}
 			)
 		)
@@ -58,6 +65,21 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 			button.imagePosition = .imageOnly
 		}
 		trackChanges { [weak self] in self?.redraw() }
+	}
+
+	func popoverWillShow(_ notification: Notification) {
+		visibility.isShown = true
+		// While the app window is open, Linkrate is a regular app, and a
+		// regular app's popover opens on its own desktop, not over another
+		// app's full-screen Space, where the click came from. As a menu bar
+		// app, it gets this for free.
+		popover.contentViewController?.view.window?.collectionBehavior.insert(
+			.fullScreenAuxiliary
+		)
+	}
+
+	func popoverDidClose(_ notification: Notification) {
+		visibility.isShown = false
 	}
 
 	@objc private func togglePanel() {
@@ -139,6 +161,13 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 final class StatusItemPlacement {
 	/// Whether the camera housing hides any of the item.
 	var isHiddenByNotch = false
+}
+
+/// Whether the panel is open.
+@MainActor
+@Observable
+final class PanelVisibility {
+	var isShown = false
 }
 
 /// Runs `apply` now, and again whenever an observable value it read

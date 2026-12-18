@@ -1,5 +1,63 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **The Linkrate window.** Choose Speed Test… in the panel to open
+  Linkrate's window: a dark window with a soft glow of light behind it, and
+  a sidebar for Speed Test, History and Usage. While it's open, Linkrate
+  is a regular app, with a Dock icon, a place in ⌘-Tab and its own menus
+  (⌘1 to ⌘3 switch sections), on a desktop of its own rather than over the
+  app you were using. Close it and Linkrate goes back to the menu bar.
+  Opening Linkrate from the Finder, Launchpad or Spotlight opens the
+  window; opened at login, it starts in the menu bar.
+- **Speed test.** Press Start in the middle of the dial to measure your
+  connection against Apple's servers with `networkQuality`, the tool built
+  into macOS. The dial follows the live speed as the test moves from
+  latency to download to upload; then the window shows both speeds with
+  their traces, idle latency, jitter, latency under load, the data the test
+  used and the server it ran against. Start over brings Start back for
+  another test; the result stays in History. A test keeps running if you
+  close the window, and stops if you quit Linkrate. If you're offline, it
+  says so.
+- **History** lists the tests you've run since Linkrate opened.
+- **Usage** shows what this Mac has downloaded and uploaded since Linkrate
+  opened, the speeds right now and the last minute of traffic.
+
+### Changed
+
+- **A deeper, livelier dial.** The speed test's dial is now drawn on
+  the GPU: a raised bezel, a recessed well and a domed face, with ticks
+  that light up like LEDs and a glowing arc. The needle swings to each
+  reading and pulses as it lands, the live speed's digits roll to each
+  reading as the panel's do, light runs along the arc while data
+  flows, a comet circles while latency is measured, the ticks sweep up
+  when the window opens, and a ring of light marks the end of a test.
+  The dial and the light behind it glow strongly while a test runs and
+  quietly when it's ready or done. Reduce Motion turns the effects off.
+  It draws nothing at rest.
+- **No pulsing dot.** The panel's header no longer has a pulsing online
+  dot, so an open panel uses less CPU; it still names the connection, or
+  says offline.
+- **The panel matches the window.** The menu bar panel's sections are
+  the window's dark glass cards, so the panel stays dark over light
+  windows, and lime light glows behind the speeds while traffic flows.
+  Each speed has a row of ticks lit up to it, on the same scale as the
+  speed test's dial, and Speed Test is now a lime button. Its rolling
+  digits are drawn on the GPU, so an open panel uses less CPU while
+  traffic flows.
+- **A new typeface and icons.** The panel, the window and Settings are set
+  in SF Pro, the system font, like the menu bar item, and their icons come
+  from Hugeicons' stroke set, which ships inside the app.
+
+### Fixed
+
+- **Linkrate no longer keeps a CPU core busy after you close the panel.**
+  Once the panel had been opened, its rolling digits kept animating while
+  it was closed, using about 40% of one core all day. Now the digits only
+  roll while the panel is open.
+
 ## 0.1.0
 
 The first version: live download and upload speeds in the menu bar.

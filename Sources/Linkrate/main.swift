@@ -1,4 +1,6 @@
 import AppKit
+import LinkrateCore
+import OSLog
 
 /// Starts the traffic monitor and puts Linkrate in the menu bar.
 @MainActor
@@ -8,27 +10,76 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	private lazy var settings = SettingsWindowController(
 		preferences: preferences
 	)
+	private lazy var speedTest = SpeedTestModel(
+		engine: NetworkQualityEngine(), monitor: monitor
+	)
+	private lazy var appWindow = AppWindowController(
+		model: speedTest,
+		monitor: monitor,
+		preferences: preferences,
+		openSettings: { [settings] in settings.show() }
+	)
 	private var statusItem: StatusItemController?
+	private let log = Logger(
+		subsystem: "dev.monarcode.linkrate", category: "launch"
+	)
+	private lazy var mainMenu = MainMenu(
+		openSettings: { [settings] in settings.show() },
+		show: { [appWindow] section in appWindow.show(section) }
+	)
 
 	func applicationDidFinishLaunching(_ notification: Notification) {
+		NSApp.mainMenu = mainMenu.menu
 		statusItem = StatusItemController(
 			monitor: monitor,
 			preferences: preferences,
-			openSettings: { [settings] in settings.show() }
+			openSettings: { [settings] in settings.show() },
+			openSpeedTest: { [appWindow] in appWindow.show(.speedTest) }
 		)
 		monitor.start()
+		// Opened by hand, Linkrate opens its window, like any app. Opened at
+		// login, it stays in the menu bar.
+		let atLogin = launchedAtLogin
+		log.notice(
+			"Launched \(atLogin ? "at login" : "by hand", privacy: .public)")
+		if !atLogin { appWindow.show() }
+	}
+
+	/// Whether macOS opened Linkrate at login, rather than someone opening
+	/// it.
+	///
+	/// macOS marks the launch event of a login item. Apple documents the
+	/// mark, but not that it's set for `SMAppService` login items, which
+	/// Open at login uses: the log line above says which it saw.
+	private var launchedAtLogin: Bool {
+		guard let event = NSAppleEventManager.shared().currentAppleEvent,
+			event.eventID == kAEOpenApplication
+		else { return false }
+		let property = event.paramDescriptor(forKeyword: keyAEPropData)
+		return property?.enumCodeValue == keyAELaunchedAsLogInItem
+	}
+
+	/// Opening Linkrate while it's running, from the Finder, Launchpad,
+	/// Spotlight or the Dock, opens its window.
+	func applicationShouldHandleReopen(
+		_ sender: NSApplication, hasVisibleWindows flag: Bool
+	) -> Bool {
+		appWindow.show()
+		return false
 	}
 
 	func applicationWillTerminate(_ notification: Notification) {
+		// Stops networkQuality too: it would otherwise run on after Linkrate.
+		speedTest.stop()
 		monitor.stop()
 	}
 }
 
-Typeface.register()
 let application = NSApplication.shared
 let delegate = AppDelegate()
 application.delegate = delegate
-// No Dock icon or app menu, even when run outside the app bundle, whose
-// Info.plist says the same with LSUIElement.
+// Starts in the menu bar alone, with no Dock icon, even when run outside
+// the app bundle, whose Info.plist says the same with LSUIElement. The app
+// window brings the Dock icon and the menus while it's open.
 application.setActivationPolicy(.accessory)
 application.run()

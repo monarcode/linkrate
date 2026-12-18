@@ -1,0 +1,38 @@
+{
+ "base_rtt": 151.6580810546875,
+ "cli_options": [
+  "-s",
+  "-c"
+ ],
+ "dl_bytes_transferred": 64041028,
+ "dl_flows": 11,
+ "dl_responsiveness": 94.77494812011719,
+ "dl_throughput": 50515200,
+ "draft_version": 8,
+ "il_h2_req_resp": [
+  143.52000427246094,
+  143.7120361328125,
+  146.57998657226562,
+  146.44097900390625,
+  146.23797607421875,
+  143.76199340820312,
+  147.125,
+  149.4160919189453
+ ],
+ "il_tcp_handshake_443": [
+  143,
+  144,
+  144,
+  149,
+  149,
+  150,
+  150,
+  149
+ ],
+ "interface_name": "en0",
+ "test_endpoint": "edge-01.example.com",
+ "ul_bytes_transferred": 174063616,
+ "ul_flows": 16,
+ "ul_responsiveness": 60.41618347167969,
+ "ul_throughput": 71547792
+}
