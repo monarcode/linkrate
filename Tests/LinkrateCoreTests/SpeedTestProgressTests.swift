@@ -39,10 +39,20 @@ struct SpeedTestProgressTests {
 	@Test("never goes back to an earlier phase")
 	func neverGoesBack() {
 		var progress = SpeedTestProgress()
+		progress.add(reading(down: 9_000_000, up: 0))
 		progress.add(reading(down: 0, up: 9_000_000))
 		progress.add(reading(down: 9_000_000, up: 0))
 		progress.add(reading(down: 0, up: 0))
 		#expect(progress.phase == .upload)
+	}
+
+	@Test("doesn't take another app's upload for the test's")
+	func uploadBeforeDownload() {
+		var progress = SpeedTestProgress()
+		progress.add(reading(down: 0, up: 9_000_000))
+		#expect(progress.phase == .latency)
+		progress.add(reading(down: 9_000_000, up: 4_000_000))
+		#expect(progress.phase == .download)
 	}
 
 	@Test("ignores background traffic below 1 Mbps")

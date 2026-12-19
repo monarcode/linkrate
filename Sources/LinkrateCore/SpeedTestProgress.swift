@@ -55,9 +55,12 @@ public struct SpeedTestProgress: Sendable, Equatable {
 	/// The phase a reading shows, given the phase before it.
 	///
 	/// A test runs latency, then download, then upload, so a phase never
-	/// goes back. A direction is under test once it's busy and busier than
-	/// the other: a download also sends acknowledgements, and an upload
-	/// receives them.
+	/// goes back or skips one. A direction is under test once it's busy and
+	/// busier than the other: a download also sends acknowledgements, and an
+	/// upload receives them.
+	///
+	/// The readings are the whole Mac's traffic, so another app's upload
+	/// before the download starts doesn't count as the test's upload.
 	public static func phase(after phase: Phase, reading: Throughput) -> Phase {
 		let downloading =
 			reading.download >= busySpeed && reading.download > reading.upload
@@ -65,7 +68,7 @@ public struct SpeedTestProgress: Sendable, Equatable {
 			reading.upload >= busySpeed && reading.upload > reading.download
 		switch phase {
 		case .latency where downloading: return .download
-		case .latency where uploading, .download where uploading: return .upload
+		case .download where uploading: return .upload
 		default: return phase
 		}
 	}

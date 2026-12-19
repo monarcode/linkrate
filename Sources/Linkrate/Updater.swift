@@ -41,13 +41,32 @@ final class Updater {
 
 	@ObservationIgnored private let controller: SPUStandardUpdaterController
 	// Sparkle holds its delegate weakly.
-	@ObservationIgnored private let delegate: Delegate
+	@ObservationIgnored private let delegate = Delegate()
 	@ObservationIgnored private var observations: [NSKeyValueObservation] = []
+	@ObservationIgnored private let isIdle: @MainActor () -> Bool
+	@ObservationIgnored private let willRelaunch: @MainActor (Relaunch) -> Void
+	/// Installs an update Sparkle downloaded on its own, and opens the new
+	/// version.
+	@ObservationIgnored private var installDownloadedUpdate: (() -> Void)?
 
-	/// `willRelaunch` runs just before Sparkle quits Linkrate to install an
-	/// update and open the new version.
-	init(willRelaunch: @escaping @MainActor () -> Void) {
-		delegate = Delegate(willRelaunch: willRelaunch)
+	/// Why Sparkle is about to quit Linkrate and open the new version.
+	enum Relaunch {
+		/// Someone chose Install and Relaunch.
+		case asked
+		/// An update downloaded on its own is being installed while no one
+		/// is using Linkrate.
+		case quietly
+	}
+
+	/// `isIdle` says whether an update can be installed now, which quits
+	/// Linkrate for a moment. `willRelaunch` runs just before Sparkle quits
+	/// it to install one.
+	init(
+		isIdle: @escaping @MainActor () -> Bool,
+		willRelaunch: @escaping @MainActor (Relaunch) -> Void
+	) {
+		self.isIdle = isIdle
+		self.willRelaunch = willRelaunch
 		controller = SPUStandardUpdaterController(
 			startingUpdater: true, updaterDelegate: delegate,
 			userDriverDelegate: nil
@@ -58,6 +77,11 @@ final class Updater {
 		canInstallAutomatically = updater.allowsAutomaticUpdates
 		canCheck = updater.canCheckForUpdates
 		lastChecked = updater.lastUpdateCheckDate
+		delegate.willRelaunch = { willRelaunch(.asked) }
+		delegate.downloaded = { [weak self] install in
+			self?.installDownloadedUpdate = install
+			self?.installIfIdle()
+		}
 		// Sparkle's own prompt changes these too.
 		observations = [
 			watch(\.automaticallyChecksForUpdates) {
@@ -80,6 +104,19 @@ final class Updater {
 	/// Linkrate is up to date.
 	func checkForUpdates() {
 		controller.checkForUpdates(nil)
+	}
+
+	/// Installs an update downloaded on its own, if there is one and
+	/// Linkrate is idle.
+	///
+	/// Sparkle would otherwise wait for Linkrate to quit, which ⌘Q no longer
+	/// does: only the panel's Quit, logging out or restarting would install
+	/// it.
+	func installIfIdle() {
+		guard let install = installDownloadedUpdate, isIdle() else { return }
+		installDownloadedUpdate = nil
+		willRelaunch(.quietly)
+		install()
 	}
 
 	private func set(
@@ -109,16 +146,24 @@ final class Updater {
 	}
 }
 
-/// Tells Linkrate when Sparkle is about to quit it, so the quit goes
-/// through.
+/// Passes on what Sparkle says about installing updates.
 private final class Delegate: NSObject, SPUUpdaterDelegate {
-	let willRelaunch: @MainActor () -> Void
-
-	init(willRelaunch: @escaping @MainActor () -> Void) {
-		self.willRelaunch = willRelaunch
-	}
+	var willRelaunch: () -> Void = {}
+	/// Takes the call that installs an update downloaded on its own.
+	var downloaded: (@escaping () -> Void) -> Void = { _ in }
 
 	func updaterWillRelaunchApplication(_ updater: SPUUpdater) {
 		willRelaunch()
+	}
+
+	func updater(
+		_ updater: SPUUpdater,
+		willInstallUpdateOnQuit item: SUAppcastItem,
+		immediateInstallationBlock immediateInstallHandler: @escaping () -> Void
+	) -> Bool {
+		// Linkrate installs it itself, once idle. Until then Sparkle checks
+		// for nothing newer, and still installs it if Linkrate quits.
+		downloaded(immediateInstallHandler)
+		return true
 	}
 }

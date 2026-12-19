@@ -45,6 +45,17 @@ fi
 ditto "$bin/Sparkle.framework" "$app/Contents/Frameworks/Sparkle.framework"
 xcrun install_name_tool -add_rpath @executable_path/../Frameworks \
 	"$app/Contents/MacOS/Linkrate"
+# SwiftPM also adds the build's own folders and Xcode's toolchain, paths on
+# this Mac only, and searched before the app's own frameworks. A Sparkle
+# planted at one of them would load in its place, so remove them; the
+# system's /usr/lib/swift stays.
+xcrun otool -l "$app/Contents/MacOS/Linkrate" |
+	awk '$1 == "path" && $2 ~ /^\// && $2 != "/usr/lib/swift" { print $2 }' |
+	sort -u |
+	while read -r rpath; do
+		xcrun install_name_tool -delete_rpath "$rpath" \
+			"$app/Contents/MacOS/Linkrate" 2>/dev/null
+	done
 cp Support/Info.plist "$app/Contents/Info.plist"
 # The app icon, from Icon Composer's document. actool writes Assets.car,
 # which macOS 26 draws with Liquid Glass, and Linkrate.icns, a flat render

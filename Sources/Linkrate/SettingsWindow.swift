@@ -26,6 +26,8 @@ final class SettingsWindowController {
 		window?.makeKeyAndOrderFront(nil)
 	}
 
+	var isOpen: Bool { window?.isVisible ?? false }
+
 	func close() {
 		window?.close()
 	}

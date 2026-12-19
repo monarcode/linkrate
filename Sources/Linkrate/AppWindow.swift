@@ -95,6 +95,9 @@ final class AppWindowController {
 		DispatchQueue.main.async { self.present() }
 	}
 
+	/// Whether the window is open, even if covered or on another desktop.
+	var isOpen: Bool { window?.isVisible ?? false }
+
 	/// Closes the window, and Linkrate goes back to the menu bar alone.
 	func close() {
 		window?.close()
