@@ -154,12 +154,29 @@ final class AppWindowController {
 		window.isMovableByWindowBackground = true
 		window.isReleasedWhenClosed = false
 		window.appearance = NSAppearance(named: .darkAqua)
-		window.backgroundColor = NSColor(Palette.ink)
 		// The window has one size, so the hosting view needn't work out a
 		// minimum and maximum from the content: left on, that measuring
 		// runs on every frame of every animation.
 		content.sizingOptions = []
 		window.contentView = content
+		if #available(macOS 26, *) {
+			// Rounder than the corners the system gives a window without a
+			// toolbar, which no public API changes: the window is clear, its
+			// content is clipped to the rounder shape, and the shadow
+			// follows the content.
+			window.isOpaque = false
+			window.backgroundColor = .clear
+			content.wantsLayer = true
+			content.layer?.cornerRadius = AppView.cornerRadius
+			content.layer?.cornerCurve = .continuous
+			content.layer?.masksToBounds = true
+			// An empty toolbar moves the traffic lights in from the edge, to
+			// sit in the rounder corner; it draws nothing of its own.
+			window.toolbar = NSToolbar()
+			window.toolbarStyle = .unified
+		} else {
+			window.backgroundColor = NSColor(Palette.ink)
+		}
 		window.center()
 		observeVisibility(of: window)
 		return window
@@ -171,6 +188,9 @@ final class AppWindowController {
 struct AppView: View {
 	/// The window's size below its title bar.
 	static let size = CGSize(width: 900, height: 600)
+	/// The radius of the window's corners on macOS 26 and later, where the
+	/// view draws them.
+	static let cornerRadius: CGFloat = 26
 
 	let navigation: AppNavigation
 	let model: SpeedTestModel
