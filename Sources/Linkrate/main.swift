@@ -7,8 +7,9 @@ import OSLog
 final class AppDelegate: NSObject, NSApplicationDelegate {
 	private let preferences = Preferences()
 	private lazy var monitor = TrafficMonitor(preferences: preferences)
+	private lazy var updater = Updater()
 	private lazy var settings = SettingsWindowController(
-		preferences: preferences
+		preferences: preferences, updater: updater
 	)
 	private lazy var speedTest = SpeedTestModel(
 		engine: NetworkQualityEngine(), monitor: monitor
@@ -24,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		subsystem: "dev.monarcode.linkrate", category: "launch"
 	)
 	private lazy var mainMenu = MainMenu(
+		updater: updater,
 		openSettings: { [settings] in settings.show() },
 		show: { [appWindow] section in appWindow.show(section) }
 	)

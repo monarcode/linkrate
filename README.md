@@ -10,7 +10,8 @@ Linkrate shows how fast your Mac is downloading and uploading right now,
 next to the clock. Click it for the last minute of traffic as a graph, the
 interface you're on and your local IP address. It reads the counters macOS
 already keeps, so it costs next to nothing to run, and it never sends your
-data anywhere.
+data anywhere. The only things it contacts are the speed test servers, when
+you run a test, and GitHub, when it checks for updates.
 
 > **Early days.** 0.1 is the live menu bar speeds. Speed tests, history and
 > data usage come in 0.2. The [changelog](./CHANGELOG.md) lists what each
@@ -57,6 +58,17 @@ You only do this once. On macOS 14 you can instead Control-click
 `Linkrate.app` and choose **Open**. Each download has a `.sha256` file beside
 it, to check it with `shasum -a 256 -c`.
 
+### Updates
+
+From 0.2, Linkrate updates itself, with [Sparkle](https://sparkle-project.org).
+Choose **Check for Updates…** in the Linkrate menu, which shows while its
+window is open. The second time you open Linkrate, it asks whether to check
+once a day as well, and whether to install updates without asking; change
+your answers in Settings. Linkrate installs only
+updates signed with its release key, and sends nothing about your Mac when
+it checks. Version 0.1 can't update itself: download 0.2 from the releases
+page.
+
 ### Build from source
 
 ```sh
@@ -79,4 +91,6 @@ checks a change has to pass.
 [MIT](./LICENSE)
 
 Linkrate draws icons from [Hugeicons](https://hugeicons.com)' free set,
-under the [MIT License](./Support/Hugeicons-LICENSE.txt).
+under the [MIT License](./Support/Hugeicons-LICENSE.txt), and updates itself
+with [Sparkle](https://sparkle-project.org), under
+[its licence](./Support/Sparkle-LICENSE.txt).

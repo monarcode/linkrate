@@ -4,8 +4,9 @@
 #   scripts/prepare-release.sh VERSION OUTPUT_DIRECTORY
 #
 # VERSION is 0.1.0, 0.2.0-rc.0 or 0.2.0-alpha.3, without a v prefix. It must
-# match CFBundleShortVersionString in Support/Info.plist, and CHANGELOG.md
-# must have exactly one `## VERSION` heading with notes under it. Writes
+# match CFBundleShortVersionString in Support/Info.plist, CFBundleVersion
+# must be higher than every earlier release's, and CHANGELOG.md must have
+# exactly one `## VERSION` heading with notes under it. Writes
 # release-notes.md, and release.json with the tag and the prerelease flag,
 # which the Release workflow reads.
 set -euo pipefail
@@ -33,6 +34,21 @@ bundle_version=$(
 )
 [ "$bundle_version" = "$version" ] ||
 	fail "Version must match CFBundleShortVersionString in Support/Info.plist ($bundle_version)."
+
+# Sparkle offers an update only when its CFBundleVersion is higher than the
+# running app's, so a release that forgets to raise it reaches no one.
+build=$(plutil -extract CFBundleVersion raw -o - Support/Info.plist)
+[[ "$build" =~ ^[1-9][0-9]*$ ]] ||
+	fail "CFBundleVersion in Support/Info.plist must be a whole number ($build)."
+for tag in $(git tag --list 'v*'); do
+	released=$(
+		git show "$tag:Support/Info.plist" |
+			plutil -extract CFBundleVersion raw -o - - 2>/dev/null || true
+	)
+	if [[ "$released" =~ ^[0-9]+$ ]] && [ "$build" -le "$released" ]; then
+		fail "CFBundleVersion must be higher than $tag's ($released), not $build."
+	fi
+done
 
 headings=$(grep -c -x "## $version" CHANGELOG.md || true)
 [ "$headings" -eq 1 ] ||

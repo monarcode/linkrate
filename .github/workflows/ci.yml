@@ -31,7 +31,7 @@ jobs:
          - name: Check the bundle's Info.plist, signature and architectures
            run: |
               plutil -lint build/Linkrate.app/Contents/Info.plist
-              codesign --verify --strict --verbose=2 build/Linkrate.app
+              codesign --verify --deep --strict --verbose=2 build/Linkrate.app
               lipo build/Linkrate.app/Contents/MacOS/Linkrate -verify_arch arm64
               lipo build/Linkrate.app/Contents/MacOS/Linkrate -verify_arch x86_64
 

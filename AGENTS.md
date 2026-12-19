@@ -47,11 +47,16 @@ Mac App Store.
    explain why rather than working around it.
 8. **Light on the Mac.** Linkrate runs all day. Nothing polls faster than
    the update interval, nothing runs on a timer while it has nothing to do,
-   and the menu bar item never changes width as numbers change.
+   and the menu bar item never changes width as numbers change. Sparkle's
+   daily update check is the one scheduled job, and runs only if the user
+   said yes to it.
 9. **Privacy.** Linkrate never sends data anywhere except to the speed test
    servers the user runs a test against, and never reads which sites or
-   hosts an app talks to. A feature that needs a permission (Location for
-   the Wi-Fi name, for example) asks only when the user turns it on.
+   hosts an app talks to. The one exception is the update check: Sparkle
+   reads the appcast on the latest GitHub release and downloads updates
+   from GitHub, with its system profile off (`SUEnableSystemProfiling`).
+   A feature that needs a permission (Location for the Wi-Fi name, for
+   example) asks only when the user turns it on.
 
 ## Code style
 
@@ -106,6 +111,12 @@ The maintainer handles commits, pull requests, CI, signing and releases.
   with the commands.
 - Prepare version bumps (`CFBundleShortVersionString` in
   `Support/Info.plist`) and `CHANGELOG.md` entries as uncommitted edits.
+  Each release also raises `CFBundleVersion` by one: Sparkle offers an
+  update only when its build number is higher, and
+  `scripts/prepare-release.sh` refuses a release that doesn't raise it.
+- Never change `SUPublicEDKey` in `Support/Info.plist`. Copies of Linkrate
+  already installed accept only updates signed with its private half, the
+  maintainer's `SPARKLE_ED_PRIVATE_KEY` secret.
 - Between releases, keep `CHANGELOG.md`'s `## Unreleased` section current:
   add each change as it lands, so the release only renames the heading to
   the version.

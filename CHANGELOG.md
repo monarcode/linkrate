@@ -24,6 +24,12 @@
 - **History** lists the tests you've run since Linkrate opened.
 - **Usage** shows what this Mac has downloaded and uploaded since Linkrate
   opened, the speeds right now and the last minute of traffic.
+- **Updates in the app.** Linkrate updates itself with Sparkle: choose
+  Check for Updates… in the Linkrate menu. The second time you open it, it
+  asks whether to check once a day too, and whether to install updates
+  without asking; Settings can change both later.
+  It installs only updates signed with Linkrate's release key, and sends
+  nothing about your Mac. From 0.1, download this version by hand.
 
 ### Changed
 

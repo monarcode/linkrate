@@ -10,10 +10,12 @@ import SwiftUI
 @MainActor
 final class SettingsWindowController {
 	private let preferences: Preferences
+	private let updater: Updater
 	private var window: NSWindow?
 
-	init(preferences: Preferences) {
+	init(preferences: Preferences, updater: Updater) {
 		self.preferences = preferences
+		self.updater = updater
 	}
 
 	func show() {
@@ -26,7 +28,7 @@ final class SettingsWindowController {
 
 	private func makeWindow() -> NSWindow {
 		let content = NSHostingView(
-			rootView: SettingsView(preferences: preferences)
+			rootView: SettingsView(preferences: preferences, updater: updater)
 		)
 		return makePanelWindow(title: "Linkrate Settings", content: content)
 	}
@@ -34,6 +36,7 @@ final class SettingsWindowController {
 
 private struct SettingsView: View {
 	@Bindable var preferences: Preferences
+	@Bindable var updater: Updater
 	@State private var launchAtLogin = LaunchAtLogin.isEnabled
 	@State private var launchError: String?
 
@@ -68,6 +71,14 @@ private struct SettingsView: View {
 						.font(.callout)
 						.foregroundStyle(.red)
 				}
+				Toggle(
+					"Check for updates daily", isOn: $updater.checksAutomatically
+				)
+				Toggle(
+					"Install updates automatically",
+					isOn: $updater.installsAutomatically
+				)
+				.disabled(!updater.canInstallAutomatically)
 			}
 			Section {
 				LabeledContent("Version", value: Self.version)

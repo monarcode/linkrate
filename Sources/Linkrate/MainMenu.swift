@@ -9,13 +9,16 @@ import AppKit
 @MainActor
 final class MainMenu: NSObject {
 	let menu = NSMenu()
+	private let updater: Updater
 	private let openSettings: @MainActor () -> Void
 	private let show: @MainActor (AppSection) -> Void
 
 	init(
+		updater: Updater,
 		openSettings: @escaping @MainActor () -> Void,
 		show: @escaping @MainActor (AppSection) -> Void
 	) {
+		self.updater = updater
 		self.openSettings = openSettings
 		self.show = show
 		super.init()
@@ -36,6 +39,9 @@ final class MainMenu: NSObject {
 				#selector(NSApplication.orderFrontStandardAboutPanel(_:))
 			)
 		)
+		let update = item("Check for Updates…", #selector(checkForUpdates(_:)))
+		update.target = self
+		menu.addItem(update)
 		menu.addItem(.separator())
 		let settings = item("Settings…", #selector(settings(_:)), key: ",")
 		settings.target = self
@@ -98,6 +104,10 @@ final class MainMenu: NSObject {
 		openSettings()
 	}
 
+	@objc private func checkForUpdates(_ sender: Any?) {
+		updater.checkForUpdates()
+	}
+
 	@objc private func showSection(_ sender: NSMenuItem) {
 		let sections = AppSection.allCases
 		guard sections.indices.contains(sender.tag) else { return }
@@ -114,5 +124,12 @@ final class MainMenu: NSObject {
 		let item = NSMenuItem()
 		item.submenu = menu
 		return item
+	}
+}
+
+extension MainMenu: NSMenuItemValidation {
+	/// Check for Updates is dimmed while a check is under way.
+	func validateMenuItem(_ item: NSMenuItem) -> Bool {
+		item.action == #selector(checkForUpdates(_:)) ? updater.canCheck : true
 	}
 }
