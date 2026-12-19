@@ -75,4 +75,27 @@ struct QuantityFormatterTests {
 		)
 		#expect(text.value == "1,5")
 	}
+
+	@Test(
+		"formats round trips",
+		arguments: [
+			(0.0, "0.0 ms"), (1.94, "1.9 ms"), (9.96, "10 ms"), (151.66, "152 ms"),
+			(999.4, "999 ms"), (999.6, "1.00 s"), (1_021.3, "1.02 s"),
+			(9_994, "9.99 s"), (12_345, "12.3 s"),
+		]
+	)
+	func latency(milliseconds: Double, expected: String) {
+		let text = QuantityFormatter.latency(
+			.milliseconds(milliseconds), locale: posix
+		)
+		#expect(text.description == expected)
+	}
+
+	@Test("formats round trips with the locale's decimal separator")
+	func latencyLocale() {
+		let text = QuantityFormatter.latency(
+			.milliseconds(1_021.3), locale: Locale(identifier: "fr_FR")
+		)
+		#expect(text.description == "1,02 s")
+	}
 }

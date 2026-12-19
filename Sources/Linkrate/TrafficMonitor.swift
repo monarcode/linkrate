@@ -14,6 +14,11 @@ final class TrafficMonitor {
 	private(set) var totals = ByteTotals()
 	/// The interface carrying internet traffic, or `nil` when offline.
 	private(set) var primaryInterface: PrimaryInterface?
+	/// When the monitor started counting: what `totals` are since.
+	private(set) var startedAt: Date?
+	/// Called with each new speed while a speed test runs, for its live
+	/// gauge, so the test needs no timer of its own.
+	@ObservationIgnored var readingHandler: ((Throughput) -> Void)?
 
 	@ObservationIgnored private var sampler = TrafficSampler()
 	@ObservationIgnored private var task: Task<Void, Never>?
@@ -27,6 +32,7 @@ final class TrafficMonitor {
 
 	func start() {
 		guard task == nil else { return }
+		startedAt = startedAt ?? .now
 		wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
 			forName: NSWorkspace.didWakeNotification,
 			object: nil,
@@ -72,6 +78,7 @@ final class TrafficMonitor {
 			current = speed
 			history.append(speed)
 			totals = sampler.totals
+			readingHandler?(speed)
 		}
 		readingsSinceInfo += 1
 		if primaryInterface == nil || readingsSinceInfo >= 5 {

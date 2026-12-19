@@ -10,10 +10,12 @@ import SwiftUI
 @MainActor
 final class SettingsWindowController {
 	private let preferences: Preferences
+	private let updater: Updater
 	private var window: NSWindow?
 
-	init(preferences: Preferences) {
+	init(preferences: Preferences, updater: Updater) {
 		self.preferences = preferences
+		self.updater = updater
 	}
 
 	func show() {
@@ -24,38 +26,23 @@ final class SettingsWindowController {
 		window?.makeKeyAndOrderFront(nil)
 	}
 
+	var isOpen: Bool { window?.isVisible ?? false }
+
+	func close() {
+		window?.close()
+	}
+
 	private func makeWindow() -> NSWindow {
 		let content = NSHostingView(
-			rootView: SettingsView(preferences: preferences)
+			rootView: SettingsView(preferences: preferences, updater: updater)
 		)
-		let window = NSWindow(
-			contentRect: NSRect(origin: .zero, size: content.fittingSize),
-			styleMask: [.titled, .closable, .fullSizeContentView],
-			backing: .buffered,
-			defer: false
-		)
-		window.title = "Linkrate Settings"
-		window.isReleasedWhenClosed = false
-		window.appearance = NSAppearance(named: .darkAqua)
-		if #available(macOS 26, *) {
-			// Glass behind the whole window, as the panel has. The window is
-			// clear so the glass, not the window's own fill, shows through.
-			let glass = NSGlassEffectView()
-			glass.contentView = content
-			window.contentView = glass
-			window.isOpaque = false
-			window.backgroundColor = .clear
-			window.titlebarAppearsTransparent = true
-		} else {
-			window.contentView = content
-		}
-		window.center()
-		return window
+		return makePanelWindow(title: "Linkrate Settings", content: content)
 	}
 }
 
 private struct SettingsView: View {
 	@Bindable var preferences: Preferences
+	@Bindable var updater: Updater
 	@State private var launchAtLogin = LaunchAtLogin.isEnabled
 	@State private var launchError: String?
 
@@ -90,6 +77,14 @@ private struct SettingsView: View {
 						.font(.callout)
 						.foregroundStyle(.red)
 				}
+				Toggle(
+					"Check for updates daily", isOn: $updater.checksAutomatically
+				)
+				Toggle(
+					"Install updates automatically",
+					isOn: $updater.installsAutomatically
+				)
+				.disabled(!updater.canInstallAutomatically)
 			}
 			Section {
 				LabeledContent("Version", value: Self.version)
@@ -100,7 +95,7 @@ private struct SettingsView: View {
 		.scrollContentBackground(.hidden)
 		// A switch that's on is lime, as on the sites.
 		.tint(Palette.lime)
-		.font(.geist(size: 13))
+		.font(.typeface(size: 13))
 		.frame(width: 420)
 		.fixedSize()
 	}

@@ -18,7 +18,8 @@ each commit. `check` runs everything CI runs:
   `LinkrateCore`: reading the interface counters, working out speeds from
   them, and formatting.
 - **A release build of the app.** `scripts/bundle.sh` wraps the binary in
-  `build/Linkrate.app`, with `Support/Info.plist`, and signs it ad hoc.
+  `build/Linkrate.app`, with `Support/Info.plist` and Sparkle's framework,
+  and signs it ad hoc.
 
 ## Run the app
 

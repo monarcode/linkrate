@@ -51,6 +51,23 @@ jobs:
               RELEASE_VERSION: ${{ inputs.version }}
            run: scripts/package.sh "$RELEASE_VERSION" "$RUNNER_TEMP/release"
 
+         # Sparkle installs an update only if it's signed with the key whose
+         # public half is in Info.plist; the script stops if this one isn't.
+         # The appcast is attached to the release, and Linkrate reads the
+         # one on the latest release, so prereleases are never offered.
+         - name: Sign the update and write the appcast
+           env:
+              RELEASE_VERSION: ${{ inputs.version }}
+              SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+           run: |
+              if [ -z "$SPARKLE_ED_PRIVATE_KEY" ]; then
+                echo "The SPARKLE_ED_PRIVATE_KEY secret is missing."
+                exit 1
+              fi
+              printf '%s' "$SPARKLE_ED_PRIVATE_KEY" |
+                scripts/appcast.sh "$RELEASE_VERSION" "$RUNNER_TEMP/release" \
+                  "https://github.com/$GITHUB_REPOSITORY/releases/download/v$RELEASE_VERSION"
+
          - name: Save release artifact
            uses: actions/upload-artifact@v7
            with:
@@ -93,4 +110,5 @@ jobs:
                 --title "v$RELEASE_VERSION" \
                 "${KIND[@]}" \
                 --notes-file "$RUNNER_TEMP/release/release-notes.md" \
-                "$DMG" "$DMG.sha256" "$ZIP" "$ZIP.sha256"
+                "$DMG" "$DMG.sha256" "$ZIP" "$ZIP.sha256" \
+                "$RUNNER_TEMP/release/appcast.xml"

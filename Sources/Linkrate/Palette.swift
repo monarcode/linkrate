@@ -47,10 +47,11 @@ struct Hairline: View {
 }
 
 extension View {
-	/// Sets the view on an ink surface with a rule-grey hairline border and a
-	/// faint light along its top edge, so sections sit on the panel's glass
-	/// in layers rather than flat.
-	func surface(cornerRadius: CGFloat = 14) -> some View {
+	/// Sets the view on a small ink tile, the one behind Linkrate's mark.
+	///
+	/// It has a rule-grey hairline border and a faint light along its top
+	/// edge. Sections use `glassCard()` instead.
+	func surface(cornerRadius: CGFloat) -> some View {
 		let shape = RoundedRectangle(cornerRadius: cornerRadius)
 		return background {
 			shape.fill(Palette.ink.opacity(0.55))

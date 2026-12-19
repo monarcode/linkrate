@@ -33,7 +33,7 @@ for arch in arm64 x86_64; do
 	lipo "$app/Contents/MacOS/Linkrate" -verify_arch "$arch" ||
 		fail "The app has no $arch code: build it with scripts/bundle.sh release."
 done
-codesign --verify --strict "$app"
+codesign --verify --deep --strict "$app"
 
 zip="Linkrate-$version.zip"
 dmg="Linkrate-$version.dmg"

@@ -11,7 +11,7 @@ struct LastMinuteChart: View {
 	var body: some View {
 		VStack(alignment: .leading, spacing: 10) {
 			HStack(spacing: 7) {
-				Image(systemName: "waveform.path.ecg")
+				Icon(.pulse01, size: 13)
 				Text("last minute")
 				Spacer()
 				HStack(spacing: 12) {
@@ -31,11 +31,15 @@ struct LastMinuteChart: View {
 				.frame(height: 96)
 		}
 		.padding(12)
-		.surface()
+		.glassCard(cornerRadius: 18)
 	}
 }
 
-private struct ThroughputChart: View {
+/// Download and upload speeds over time, newest on the right.
+///
+/// A history that isn't full yet sits at the right edge, so the line runs
+/// up to now.
+struct ThroughputChart: View {
 	let history: ThroughputHistory
 	let unit: RateUnit
 
@@ -101,7 +105,7 @@ private struct ThroughputChart: View {
 								bytesPerSecond: bytes, unit: unit
 							).description
 						)
-						.font(.geistMono(size: 10))
+						.font(.typeface(size: 10))
 						.foregroundStyle(Palette.steel)
 					}
 				}
