@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The page title and the line under it, as every page of the app window
 /// starts.
-private struct PageHeader: View {
+struct PageHeader: View {
 	let title: String
 	let subtitle: String
 

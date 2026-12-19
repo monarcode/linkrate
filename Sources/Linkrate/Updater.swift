@@ -36,6 +36,9 @@ final class Updater {
 	/// Whether a check can start now: not while one is under way.
 	private(set) var canCheck: Bool
 
+	/// When Linkrate last checked, or `nil` if it never has.
+	private(set) var lastChecked: Date?
+
 	@ObservationIgnored private let controller: SPUStandardUpdaterController
 	@ObservationIgnored private var observations: [NSKeyValueObservation] = []
 
@@ -48,6 +51,7 @@ final class Updater {
 		installsAutomatically = updater.automaticallyDownloadsUpdates
 		canInstallAutomatically = updater.allowsAutomaticUpdates
 		canCheck = updater.canCheckForUpdates
+		lastChecked = updater.lastUpdateCheckDate
 		// Sparkle's own prompt changes these too.
 		observations = [
 			watch(\.automaticallyChecksForUpdates) {
@@ -57,7 +61,12 @@ final class Updater {
 				if $0.installsAutomatically != $1 { $0.installsAutomatically = $1 }
 			},
 			watch(\.allowsAutomaticUpdates) { $0.canInstallAutomatically = $1 },
-			watch(\.canCheckForUpdates) { $0.canCheck = $1 },
+			// The check date has no KVO of its own, and changes as a check
+			// ends.
+			watch(\.canCheckForUpdates) {
+				$0.canCheck = $1
+				$0.lastChecked = $0.controller.updater.lastUpdateCheckDate
+			},
 		]
 	}
 

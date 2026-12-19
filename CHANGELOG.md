@@ -6,11 +6,11 @@
 
 - **The Linkrate window.** Choose Speed Test… in the panel to open
   Linkrate's window: a dark window with rounder corners, a soft glow of
-  light behind it, and a sidebar for Speed Test, History and Usage. While
-  it's open, Linkrate is a regular app, with a Dock icon, a place in ⌘-Tab
-  and its own menus (⌘1 to ⌘3 switch sections), on a desktop of its own
-  rather than over the app you were using. Close it and Linkrate goes back
-  to the menu bar. Opening Linkrate from the Finder, Launchpad or
+  light behind it, and a sidebar for Speed Test, History, Usage and About.
+  While it's open, Linkrate is a regular app, with a Dock icon, a place in
+  ⌘-Tab and its own menus (⌘1 to ⌘3 switch sections), on a desktop of its
+  own rather than over the app you were using. Close it and Linkrate goes
+  back to the menu bar. Opening Linkrate from the Finder, Launchpad or
   Spotlight opens the window; opened at login, it starts in the menu bar.
 - **Speed test.** Press Start in the middle of the dial to measure your
   connection against Apple's servers with `networkQuality`, the tool built
@@ -28,6 +28,10 @@
   Check for Updates… in the Linkrate menu. The second time you open it, it
   asks whether to check once a day too, and whether to install updates
   without asking; Settings can change both later.
+- **About.** The window's sidebar has an About page, above Settings, which
+  About Linkrate in the Linkrate menu opens too: the version, Check for
+  Updates with when Linkrate last checked, both update switches, and links
+  to the release notes, the source and the issue tracker.
   It installs only updates signed with Linkrate's release key, and sends
   nothing about your Mac. From 0.1, download this version by hand.
 

@@ -58,10 +58,12 @@ extension Label where Title == Text, Icon == Linkrate.Icon {
 enum HugeIcon: CaseIterable {
 	case arrowDown02
 	case arrowUp02
+	case arrowUpRight01
 	case chartColumn
 	case dashboardSpeed02
 	case globe02
 	case history
+	case informationCircle
 	case layoutAlignTop
 	case power
 	case pulse01
@@ -104,6 +106,12 @@ enum HugeIcon: CaseIterable {
 					"M22 13C22 7.47715 17.5228 3 12 3C6.47715 3 2 7.47715 2 13"
 				),
 			]
+		case .arrowUpRight01:
+			[
+				.path(
+					"M9 6.65032C9 6.65032 15.9383 6.10759 16.9154 7.08463C17.8924 8.06167 17.3496 15 17.3496 15M16.5 7.5L6.5 17.5"
+				)
+			]
 		case .globe02:
 			[
 				.circle(x: 12, y: 12, radius: 10),
@@ -121,6 +129,14 @@ enum HugeIcon: CaseIterable {
 				.path("M11.999 7V12L14.999 14"),
 				.path(
 					"M7.49751 8.74363C7.49751 8.74363 3.81388 9.3026 3.25487 8.7436C2.69585 8.1846 3.25488 4.50098 3.25488 4.50098"
+				),
+			]
+		case .informationCircle:
+			[
+				.circle(x: 12, y: 12, radius: 10),
+				.path("M12 16V12"),
+				.path(
+					"M12.125 8.25H12M12.25 8.25C12.25 8.11193 12.1381 8 12 8C11.8619 8 11.75 8.11193 11.75 8.25C11.75 8.38807 11.8619 8.5 12 8.5C12.1381 8.5 12.25 8.38807 12.25 8.25Z"
 				),
 			]
 		case .layoutAlignTop:

@@ -8,6 +8,12 @@ enum AppSection: CaseIterable, Identifiable {
 	case speedTest
 	case history
 	case usage
+	case about
+
+	/// The sections at the top of the sidebar, and in the View menu.
+	///
+	/// About sits at the bottom, beside Settings.
+	static let main: [AppSection] = [.speedTest, .history, .usage]
 
 	var id: Self { self }
 
@@ -16,6 +22,7 @@ enum AppSection: CaseIterable, Identifiable {
 		case .speedTest: "Speed Test"
 		case .history: "History"
 		case .usage: "Usage"
+		case .about: "About"
 		}
 	}
 
@@ -24,6 +31,7 @@ enum AppSection: CaseIterable, Identifiable {
 		case .speedTest: .dashboardSpeed02
 		case .history: .history
 		case .usage: .chartColumn
+		case .about: .informationCircle
 		}
 	}
 }
@@ -52,6 +60,7 @@ final class AppWindowController {
 	private let model: SpeedTestModel
 	private let monitor: TrafficMonitor
 	private let preferences: Preferences
+	private let updater: Updater
 	private let openSettings: @MainActor () -> Void
 	private var window: NSWindow?
 	private var observers: [NSObjectProtocol] = []
@@ -60,11 +69,13 @@ final class AppWindowController {
 		model: SpeedTestModel,
 		monitor: TrafficMonitor,
 		preferences: Preferences,
+		updater: Updater,
 		openSettings: @escaping @MainActor () -> Void
 	) {
 		self.model = model
 		self.monitor = monitor
 		self.preferences = preferences
+		self.updater = updater
 		self.openSettings = openSettings
 	}
 
@@ -132,6 +143,7 @@ final class AppWindowController {
 				model: model,
 				monitor: monitor,
 				preferences: preferences,
+				updater: updater,
 				openSettings: openSettings
 			)
 			// Compiled here, once, rather than each time the speed test's
@@ -196,6 +208,7 @@ struct AppView: View {
 	let model: SpeedTestModel
 	let monitor: TrafficMonitor
 	let preferences: Preferences
+	let updater: Updater
 	let openSettings: () -> Void
 	@Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -255,6 +268,8 @@ struct AppView: View {
 			)
 		case .usage:
 			UsagePage(monitor: monitor, unit: preferences.rateUnit)
+		case .about:
+			AboutPage(updater: updater)
 		}
 	}
 
@@ -285,7 +300,7 @@ private struct AuraBackdrop: View {
 	/// eased for 1.2 s toward every reading never came to rest.
 	private var energy: Double {
 		switch navigation.section {
-		case .history: return 0.35
+		case .history, .about: return 0.35
 		case .usage: return 0.45
 		case .speedTest: break
 		}
@@ -299,7 +314,7 @@ private struct AuraBackdrop: View {
 }
 
 /// The window's sidebar: the mark, the sections, and at the bottom the
-/// connection and Settings.
+/// connection, About and Settings.
 private struct Sidebar: View {
 	let navigation: AppNavigation
 	let model: SpeedTestModel
@@ -320,15 +335,8 @@ private struct Sidebar: View {
 			.accessibilityElement(children: .combine)
 
 			VStack(spacing: 4) {
-				ForEach(AppSection.allCases) { section in
-					SidebarRow(
-						section: section,
-						isSelected: navigation.section == section,
-						isLive: section == .speedTest && model.isRunning,
-						selection: selection
-					) {
-						navigation.section = section
-					}
+				ForEach(AppSection.main) { section in
+					row(section)
 				}
 			}
 			.padding(.top, 28)
@@ -342,6 +350,8 @@ private struct Sidebar: View {
 				.padding(.horizontal, 12)
 				.padding(.bottom, 12)
 
+			row(.about)
+				.padding(.bottom, 4)
 			Button(action: openSettings) {
 				Label("Settings", icon: .settings01)
 					.font(.typeface(size: 13, weight: 550))
@@ -356,6 +366,17 @@ private struct Sidebar: View {
 		// as the page.
 		.frame(width: 210)
 		.frame(maxHeight: .infinity)
+	}
+
+	private func row(_ section: AppSection) -> some View {
+		SidebarRow(
+			section: section,
+			isSelected: navigation.section == section,
+			isLive: section == .speedTest && model.isRunning,
+			selection: selection
+		) {
+			navigation.section = section
+		}
 	}
 
 	private var connection: String {

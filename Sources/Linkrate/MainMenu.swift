@@ -33,12 +33,9 @@ final class MainMenu: NSObject {
 		// macOS titles the app menu with the app's name, whatever it's
 		// given here.
 		let menu = NSMenu(title: "Linkrate")
-		menu.addItem(
-			item(
-				"About Linkrate",
-				#selector(NSApplication.orderFrontStandardAboutPanel(_:))
-			)
-		)
+		let about = item("About Linkrate", #selector(about(_:)))
+		about.target = self
+		menu.addItem(about)
 		let update = item("Check for Updates…", #selector(checkForUpdates(_:)))
 		update.target = self
 		menu.addItem(update)
@@ -74,7 +71,7 @@ final class MainMenu: NSObject {
 	/// The window's sections, ⌘1 to ⌘3, in the sidebar's order.
 	private func viewMenu() -> NSMenu {
 		let menu = NSMenu(title: "View")
-		for (index, section) in AppSection.allCases.enumerated() {
+		for (index, section) in AppSection.main.enumerated() {
 			let item = item(
 				section.title, #selector(showSection(_:)), key: "\(index + 1)"
 			)
@@ -104,12 +101,16 @@ final class MainMenu: NSObject {
 		openSettings()
 	}
 
+	@objc private func about(_ sender: Any?) {
+		show(.about)
+	}
+
 	@objc private func checkForUpdates(_ sender: Any?) {
 		updater.checkForUpdates()
 	}
 
 	@objc private func showSection(_ sender: NSMenuItem) {
-		let sections = AppSection.allCases
+		let sections = AppSection.main
 		guard sections.indices.contains(sender.tag) else { return }
 		show(sections[sender.tag])
 	}

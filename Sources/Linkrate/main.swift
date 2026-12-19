@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		model: speedTest,
 		monitor: monitor,
 		preferences: preferences,
+		updater: updater,
 		openSettings: { [settings] in settings.show() }
 	)
 	private var statusItem: StatusItemController?
