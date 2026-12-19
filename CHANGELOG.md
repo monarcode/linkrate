@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+Speed tests in a window of Linkrate's own, and updates from inside the app.
 
 ### Added
 
@@ -28,13 +30,14 @@
 - **Updates in the app.** Linkrate updates itself with Sparkle: choose
   Check for Updates… in the Linkrate menu. The second time you open it, it
   asks whether to check once a day too, and whether to install updates
-  without asking; Settings can change both later.
+  without asking, which it then does while you're not using it; Settings
+  can change both later. It installs only updates signed with Linkrate's
+  release key, and sends nothing about your Mac. From 0.1, download this
+  version by hand.
 - **About.** The window's sidebar has an About page, above Settings, which
   About Linkrate in the Linkrate menu opens too: the version, Check for
   Updates with when Linkrate last checked, both update switches, and links
   to the release notes, the source and the issue tracker.
-  It installs only updates signed with Linkrate's release key, and sends
-  nothing about your Mac. From 0.1, download this version by hand.
 
 ### Changed
 

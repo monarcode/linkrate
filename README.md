@@ -13,9 +13,10 @@ already keeps, so it costs next to nothing to run, and it never sends your
 data anywhere. The only things it contacts are the speed test servers, when
 you run a test, and GitHub, when it checks for updates.
 
-> **Early days.** 0.1 is the live menu bar speeds. Speed tests, history and
-> data usage come in 0.2. The [changelog](./CHANGELOG.md) lists what each
-> release adds.
+> **Early days.** 0.2 adds speed tests, in a window of Linkrate's own, and
+> updates from inside the app. Saved test history, data usage by day and
+> month, and scheduled tests come in 0.2.1. The
+> [changelog](./CHANGELOG.md) lists what each release adds.
 
 ## Features
 
@@ -29,6 +30,12 @@ you run a test, and GitHub, when it checks for updates.
 - **Counts what reaches the internet once.** Wi-Fi, Ethernet and tethering
   count; VPN tunnels, whose traffic also crosses one of those, don't count
   twice.
+- **Speed tests.** Measure your connection against Apple's servers with
+  `networkQuality`, the tool built into macOS, on a live dial: download,
+  upload, latency and the data the test used.
+- **Updates itself**, when you ask or once a day if you say so.
+- **Stays in the menu bar.** Closing the window, or ⌘Q, leaves Linkrate
+  running; Quit Linkrate in its panel ends it.
 - **Opens at login**, if you want it to.
 
 ## Requirements
