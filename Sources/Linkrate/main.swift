@@ -7,7 +7,9 @@ import OSLog
 final class AppDelegate: NSObject, NSApplicationDelegate {
 	private let preferences = Preferences()
 	private lazy var monitor = TrafficMonitor(preferences: preferences)
-	private lazy var updater = Updater()
+	private lazy var updater = Updater(
+		willRelaunch: { [weak self] in self?.isQuitting = true }
+	)
 	private lazy var settings = SettingsWindowController(
 		preferences: preferences, updater: updater
 	)
@@ -22,6 +24,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		openSettings: { [settings] in settings.show() }
 	)
 	private var statusItem: StatusItemController?
+	/// Set when Linkrate is to quit for real: from the panel, or for Sparkle
+	/// to install an update.
+	private var isQuitting = false
 	private let log = Logger(
 		subsystem: "dev.monarcode.linkrate", category: "launch"
 	)
@@ -37,7 +42,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 			monitor: monitor,
 			preferences: preferences,
 			openSettings: { [settings] in settings.show() },
-			openSpeedTest: { [appWindow] in appWindow.show(.speedTest) }
+			openSpeedTest: { [appWindow] in appWindow.show(.speedTest) },
+			quit: { [weak self] in
+				self?.isQuitting = true
+				NSApp.terminate(nil)
+			}
 		)
 		monitor.start()
 		// Opened by hand, Linkrate opens its window, like any app. Opened at
@@ -69,6 +78,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 	) -> Bool {
 		appWindow.show()
 		return false
+	}
+
+	/// Only the panel's Quit ends Linkrate.
+	///
+	/// ⌘Q and the Dock's Quit close its windows, and Linkrate goes on in the
+	/// menu bar. Logging out, restarting and shutting down quit it too:
+	/// Linkrate mustn't hold them up.
+	func applicationShouldTerminate(
+		_ sender: NSApplication
+	) -> NSApplication.TerminateReply {
+		if isQuitting || isEndingSession { return .terminateNow }
+		appWindow.close()
+		settings.close()
+		return .terminateCancel
+	}
+
+	/// Whether macOS is quitting Linkrate to log out, restart or shut down.
+	///
+	/// Its quit event then says why, as the Dock's and ⌘Q's don't.
+	private var isEndingSession: Bool {
+		guard let event = NSAppleEventManager.shared().currentAppleEvent,
+			event.eventClass == kCoreEventClass,
+			event.eventID == kAEQuitApplication
+		else { return false }
+		let reason = AEKeyword(kAEQuitReason)
+		return event.attributeDescriptor(forKeyword: reason) != nil
+			|| event.paramDescriptor(forKeyword: reason) != nil
 	}
 
 	func applicationWillTerminate(_ notification: Notification) {

@@ -62,7 +62,10 @@ final class MainMenu: NSObject {
 		menu.addItem(.separator())
 		menu.addItem(
 			item(
-				"Quit Linkrate", #selector(NSApplication.terminate(_:)), key: "q"
+				// The app delegate closes the windows instead of quitting:
+				// Linkrate quits only from its panel.
+				"Close to Menu Bar", #selector(NSApplication.terminate(_:)),
+				key: "q"
 			)
 		)
 		return menu

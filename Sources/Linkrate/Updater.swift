@@ -40,11 +40,17 @@ final class Updater {
 	private(set) var lastChecked: Date?
 
 	@ObservationIgnored private let controller: SPUStandardUpdaterController
+	// Sparkle holds its delegate weakly.
+	@ObservationIgnored private let delegate: Delegate
 	@ObservationIgnored private var observations: [NSKeyValueObservation] = []
 
-	init() {
+	/// `willRelaunch` runs just before Sparkle quits Linkrate to install an
+	/// update and open the new version.
+	init(willRelaunch: @escaping @MainActor () -> Void) {
+		delegate = Delegate(willRelaunch: willRelaunch)
 		controller = SPUStandardUpdaterController(
-			startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil
+			startingUpdater: true, updaterDelegate: delegate,
+			userDriverDelegate: nil
 		)
 		let updater = controller.updater
 		checksAutomatically = updater.automaticallyChecksForUpdates
@@ -100,5 +106,19 @@ final class Updater {
 				apply(self, value)
 			}
 		}
+	}
+}
+
+/// Tells Linkrate when Sparkle is about to quit it, so the quit goes
+/// through.
+private final class Delegate: NSObject, SPUUpdaterDelegate {
+	let willRelaunch: @MainActor () -> Void
+
+	init(willRelaunch: @escaping @MainActor () -> Void) {
+		self.willRelaunch = willRelaunch
+	}
+
+	func updaterWillRelaunchApplication(_ updater: SPUUpdater) {
+		willRelaunch()
 	}
 }

@@ -27,7 +27,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 		monitor: TrafficMonitor,
 		preferences: Preferences,
 		openSettings: @escaping @MainActor () -> Void,
-		openSpeedTest: @escaping @MainActor () -> Void
+		openSpeedTest: @escaping @MainActor () -> Void,
+		quit: @escaping @MainActor () -> Void
 	) {
 		self.monitor = monitor
 		self.preferences = preferences
@@ -50,7 +51,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 				openSpeedTest: { [popover] in
 					popover.performClose(nil)
 					openSpeedTest()
-				}
+				},
+				quit: quit
 			)
 		)
 		// The popover places itself from its content's size when it opens.

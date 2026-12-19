@@ -18,6 +18,7 @@ struct MenuPanel: View {
 	let visibility: PanelVisibility
 	let openSettings: () -> Void
 	let openSpeedTest: () -> Void
+	let quit: () -> Void
 
 	var body: some View {
 		content
@@ -74,9 +75,7 @@ struct MenuPanel: View {
 						.font(.typeface(size: 13, weight: 550))
 				}
 				Spacer()
-				Button {
-					NSApp.terminate(nil)
-				} label: {
+				Button(action: quit) {
 					Label("Quit Linkrate", icon: .power)
 						.font(.typeface(size: 13, weight: 550))
 				}

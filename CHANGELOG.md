@@ -9,9 +9,10 @@
   light behind it, and a sidebar for Speed Test, History, Usage and About.
   While it's open, Linkrate is a regular app, with a Dock icon, a place in
   ⌘-Tab and its own menus (⌘1 to ⌘3 switch sections), on a desktop of its
-  own rather than over the app you were using. Close it and Linkrate goes
-  back to the menu bar. Opening Linkrate from the Finder, Launchpad or
-  Spotlight opens the window; opened at login, it starts in the menu bar.
+  own rather than over the app you were using. Close it, or press ⌘Q, and
+  Linkrate goes back to the menu bar: only Quit Linkrate in the panel
+  quits it. Opening Linkrate from the Finder, Launchpad or Spotlight opens
+  the window; opened at login, it starts in the menu bar.
 - **Speed test.** Press Start in the middle of the dial to measure your
   connection against Apple's servers with `networkQuality`, the tool built
   into macOS. The dial follows the live speed as the test moves from

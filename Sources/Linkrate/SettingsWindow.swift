@@ -26,6 +26,10 @@ final class SettingsWindowController {
 		window?.makeKeyAndOrderFront(nil)
 	}
 
+	func close() {
+		window?.close()
+	}
+
 	private func makeWindow() -> NSWindow {
 		let content = NSHostingView(
 			rootView: SettingsView(preferences: preferences, updater: updater)

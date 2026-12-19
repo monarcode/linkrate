@@ -95,6 +95,11 @@ final class AppWindowController {
 		DispatchQueue.main.async { self.present() }
 	}
 
+	/// Closes the window, and Linkrate goes back to the menu bar alone.
+	func close() {
+		window?.close()
+	}
+
 	private func present() {
 		if window == nil { window = makeWindow() }
 		NSApp.activate()
